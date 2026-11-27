@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Relationship Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "DM Sans", system-ui, sans-serif;
+  background: #0F2218;
+  color: #1A2E25;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+/* ══════════════════════════════════════════
+   LEFT NAV COLUMN
+══════════════════════════════════════════ */
+.nav-col {
+  flex: 0 0 200px;
+  background: #0F2218;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 16px 12px;
+  flex-shrink: 0;
+}
+.logo {
+  width: 28px; height: 28px;
+  background: #2A6B48;
+  color: #E8F5ED;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+  letter-spacing: -.5px;
+}
+.nav-brand-name { font-weight: 600; font-size: 15px; color: #E8F5ED; }
+
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 12px 14px;
+  padding: 6px 10px;
+  background: rgba(255,255,255,.06);
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: #7DB898;
+  flex-shrink: 0;
+}
+.nav-account-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #34C759; flex-shrink: 0;
+}
+
+.nav-section-label {
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: #3D6B52;
+  padding: 0 16px 6px;
+  flex-shrink: 0;
+}
+
+.nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #7DB898;
+  text-align: left;
+  width: 100%;
+  transition: background .12s, color .12s;
+  position: relative;
+}
+.nav-item:hover:not(.active) {
+  background: rgba(255,255,255,.06);
+  color: #B8D9C6;
+}
+.nav-item.active {
+  background: #1A3C2E;
+  color: #E8F5ED;
+  font-weight: 500;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 60%;
+  background: #4ADE80;
+  border-radius: 0 2px 2px 0;
+}
+.nav-icon {
+  width: 16px; text-align: center;
+  font-size: 13px; flex-shrink: 0;
+  opacity: .7;
+}
+.nav-item.active .nav-icon { opacity: 1; }
+
+.nav-divider {
+  height: 1px;
+  background: rgba(255,255,255,.07);
+  margin: 10px 16px;
+  flex-shrink: 0;
+}
+
+.nav-bottom {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.nav-user-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #1A3C2E;
+  color: #7DB898;
+  font-size: 10px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.nav-user-name { font-size: 11.5px; color: #7DB898; }
+
+/* ══════════════════════════════════════════
+   CENTER MAP COLUMN
+══════════════════════════════════════════ */
+.map-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.map-col-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  height: 44px;
+  border-bottom: 1px solid #E8EDEA;
+  flex-shrink: 0;
+  background: #fff;
+}
+.map-col-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: #A8BDB3;
+}
+.map-col-sep { color: #D4E4DC; font-size: 11px; }
+.map-col-name { font-size: 12.5px; color: #1A2E25; font-weight: 500; }
+
+.map-body {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FAFCFB;
+}
+.map-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  padding: 24px;
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+}
+.map-img.active { opacity: 1; pointer-events: auto; }
+.map-placeholder {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #A8BDB3;
+  font-size: 12px;
+}
+.map-placeholder.visible { display: flex; }
+.map-placeholder-icon { font-size: 32px; opacity: .4; }
+
+/* Data Model panel */
+.data-model-panel {
+  position: absolute; inset: 0;
+  background: #fff;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 28px;
+  gap: 28px;
+  z-index: 5;
+}
+.data-model-panel.visible { display: flex; }
+.dm-heading {
+  font-size: 16px; font-weight: 600; color: #1A2E25;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #E8EDEA;
+}
+.dm-section { display: flex; flex-direction: column; gap: 10px; }
+.dm-section-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: #6B8C7A;
+}
+.dm-table { width: 100%; border-collapse: collapse; }
+.dm-table td { padding: 9px 0; font-size: 12.5px; border-bottom: 1px solid #F0F5F2; vertical-align: top; }
+.dm-table td:first-child { color: #6B8C7A; font-size: 10.5px; font-weight: 600; width: 130px; padding-right: 16px; padding-top: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.dm-table tr:last-child td { border-bottom: none; }
+.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.score-card {
+  background: #F7F9F8; border-radius: 8px; padding: 10px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.score-name  { font-size: 12px; font-weight: 500; }
+.score-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.score-badge.high { background: #DCFCE7; color: #166534; }
+.score-badge.mid  { background: #FEF9C3; color: #854D0E; }
+.score-badge.low  { background: #FEE2E2; color: #991B1B; }
+
+/* ══════════════════════════════════════════
+   RIGHT COLUMN
+══════════════════════════════════════════ */
+.right-col {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #F7F9F8;
+  border-left: 1px solid #E8EDEA;
+}
+
+/* Profile card */
+.profile-card {
+  background: #fff;
+  border-bottom: 1px solid #E8EDEA;
+  padding: 16px;
+  flex-shrink: 0;
+}
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.profile-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: #C8DDD4;
+  color: #0F2218;
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.profile-name  { font-size: 14px; font-weight: 600; color: #1A2E25; line-height: 1.2; }
+.profile-title { font-size: 11px; color: #6B8C7A; margin-top: 2px; }
+.profile-table { width: 100%; border-collapse: collapse; }
+.profile-table tr { border-top: 1px solid #F0F5F2; }
+.profile-table tr:first-child { border-top: none; }
+.profile-table td { padding: 5px 0; font-size: 11.5px; vertical-align: top; }
+.profile-table td.pl { color: #6B8C7A; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; width: 48%; padding-right: 8px; padding-top: 7px; }
+.profile-table td.pv { color: #1A2E25; font-weight: 500; padding-top: 6px; }
+.strength-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #DCFCE7; color: #166534;
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px;
+}
+
+/* ── Intel Panel ── */
+.intel-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.intel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 8px;
+  flex-shrink: 0;
+}
+.intel-label {
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: #A8BDB3;
+}
+.intel-view-tag {
+  font-size: 10px; font-weight: 500;
+  color: #3D7A5A;
+  background: #E8F5ED;
+  padding: 2px 8px; border-radius: 10px;
+}
+
+.intel-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intel-card {
+  background: #fff;
+  border: 1px solid #E8EDEA;
+  border-radius: 10px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color .15s;
+}
+.intel-card:hover { border-color: #B4D4C2; }
+.intel-card-icon { font-size: 14px; flex-shrink: 0; }
+.intel-card-insight {
+  font-size: 12px;
+  color: #2E4A3C;
+  line-height: 1.45;
+  flex: 1;
+}
+.intel-card-insight strong { color: #1A2E25; }
+.intel-ask-btn {
+  align-self: flex-start;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid #C8DDD4;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: #3D7A5A;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+  display: flex; align-items: center; gap: 4px;
+}
+.intel-ask-btn:hover {
+  background: #E8F5ED;
+  border-color: #7DB898;
+  color: #1A3C2E;
+}
+.intel-ask-btn::after { content: '→'; }
+
+/* ── Chat Panel ── */
+.chat-panel {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.chat-panel.active { display: flex; }
+
+.chat-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px 8px;
+  flex-shrink: 0;
+}
+.chat-panel-label {
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: #A8BDB3;
+}
+.btn-intel-toggle {
+  font-size: 10px; font-weight: 500;
+  color: #3D7A5A;
+  background: #E8F5ED;
+  border: none;
+  padding: 3px 9px; border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .12s;
+}
+.btn-intel-toggle:hover { background: #D4EFE0; }
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.msg { display: flex; flex-direction: column; gap: 3px; max-width: 94%; }
+.msg.user  { align-self: flex-end; }
+.msg.agent { align-self: flex-start; }
+.msg-bubble {
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.msg.user  .msg-bubble { background: #1A3C2E; color: #fff; border-radius: 12px 12px 3px 12px; }
+.msg.agent .msg-bubble { background: #fff; color: #1A2E25; border: 1px solid #E8EDEA; border-radius: 12px 12px 12px 3px; }
+.msg-meta { font-size: 9.5px; color: #A8BDB3; padding: 0 2px; }
+.msg.user .msg-meta { text-align: right; }
+
+.thinking-bubble {
+  display: flex; gap: 4px; align-items: center;
+  padding: 10px 14px;
+  background: #fff; border: 1px solid #E8EDEA;
+  border-radius: 12px 12px 12px 3px;
+  width: fit-content;
+}
+.thinking-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #A8BDB3;
+  animation: blink 1.2s ease-in-out infinite;
+}
+.thinking-dot:nth-child(2) { animation-delay: .2s; }
+.thinking-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,60%,100%{opacity:.3;transform:scale(.8)} 30%{opacity:1;transform:scale(1)} }
+
+/* Follow-up block injected after each AI response */
+.follow-up-block {
+  align-self: flex-start;
+  max-width: 96%;
+  margin-top: 2px;
+}
+.follow-up-label {
+  font-size: 9.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: #A8BDB3;
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
+.follow-up-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.follow-up-chip {
+  padding: 5px 10px;
+  background: #fff;
+  border: 1px solid #D4E4DC;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 11px;
+  color: #3D7A5A;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+  line-height: 1.3;
+}
+.follow-up-chip:hover { background: #F0F9F4; border-color: #A0C9B4; }
+
+/* Chat input */
+.chat-input-area {
+  border-top: 1px solid #E8EDEA;
+  background: #fff;
+  flex-shrink: 0;
+}
+.chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+#chatInput {
+  flex: 1;
+  border: 1px solid #D4E4DC;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  color: #1A2E25;
+  background: #F7F9F8;
+  outline: none;
+  transition: border-color .15s;
+  min-width: 0;
+}
+#chatInput:focus { border-color: #1A3C2E; background: #fff; }
+#chatInput::placeholder { color: #A8BDB3; font-size: 11.5px; }
+
+.btn-icon {
+  width: 28px; height: 28px;
+  border: 1px solid #D4E4DC;
+  border-radius: 7px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  color: #6B8C7A;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background .12s;
+}
+.btn-icon:hover { background: #F0F5F2; }
+#btnSend { background: #1A3C2E; color: #fff; border-color: #1A3C2E; font-size: 14px; }
+#btnSend:hover { background: #14522D; }
+#btnSend:disabled { opacity: .4; cursor: default; }
+
+.chat-footer {
+  padding: 0 12px 8px;
+  font-size: 9px;
+  color: #C8DDD4;
+  text-align: center;
+}
+
+/* ══ Nexus Structured Response ══════════════════════════════════════════════ */
+.nexus-response {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* Agents invoked bar */
+.agents-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.agent-pill {
+  font-size: 9.5px; font-weight: 600;
+  background: #E8F5ED; color: #2A6B48;
+  border-radius: 8px; padding: 2px 7px;
+  text-transform: lowercase;
+  letter-spacing: .02em;
+}
+.agent-latency {
+  font-size: 9.5px; color: #A8BDB3;
+  margin-left: 2px;
+}
+
+/* Reasoning steps */
+.reasoning-details {
+  background: #F7F9F8;
+  border: 1px solid #E8EDEA;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 11.5px;
+}
+.reasoning-summary {
+  padding: 7px 11px;
+  cursor: pointer;
+  color: #6B8C7A;
+  font-size: 10.5px;
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+.reasoning-summary::-webkit-details-marker { display: none; }
+.reasoning-summary::before { content: '▸ '; font-size: 9px; }
+details[open] .reasoning-summary::before { content: '▾ '; }
+.reasoning-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 11px;
+  border-top: 1px solid #F0F5F2;
+  font-size: 11px;
+  color: #4A6B58;
+  line-height: 1.4;
+}
+.step-tag {
+  font-size: 8.5px; font-weight: 700;
+  padding: 2px 5px; border-radius: 4px;
+  flex-shrink: 0; margin-top: 1px;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.step-route { background: #DBEAFE; color: #1e40af; }
+.step-score { background: #DCFCE7; color: #166534; }
+.step-data  { background: #FEF9C3; color: #854D0E; }
+.step-flag  { background: #FEE2E2; color: #991B1B; }
+.step-draft { background: #F3E8FF; color: #6B21A8; }
+
+/* Finding cards */
+.finding-card {
+  background: #fff;
+  border: 1px solid #E8EDEA;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.finding-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 7px;
+  border-bottom: 1px solid #F0F5F2;
+}
+.finding-title {
+  font-size: 12px; font-weight: 600;
+  color: #1A2E25;
+  flex: 1;
+}
+.confidence-badge {
+  font-size: 9.5px; font-weight: 700;
+  padding: 2px 7px; border-radius: 8px;
+  flex-shrink: 0; text-transform: uppercase; letter-spacing: .05em;
+}
+.conf-high   { background: #DCFCE7; color: #166534; }
+.conf-medium { background: #FEF9C3; color: #854D0E; }
+.conf-low    { background: #FEE2E2; color: #991B1B; }
+
+.finding-body {
+  padding: 8px 12px;
+  font-size: 11.5px;
+  color: #2E4A3C;
+  line-height: 1.5;
+}
+
+.hjf-flag {
+  margin: 0 12px 8px;
+  padding: 6px 9px;
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  border-radius: 6px;
+  font-size: 10.5px;
+  color: #9A3412;
+  font-weight: 500;
+}
+
+.finding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 12px 10px;
+}
+.action-btn {
+  font-family: inherit;
+  font-size: 10.5px;
+  color: #3D7A5A;
+  background: #F0F9F4;
+  border: 1px solid #C8DDD4;
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.action-btn:hover { background: #E0F2EA; border-color: #7DB898; }
+
+/* Draft block */
+.draft-block {
+  background: #F7F9F8;
+  border: 1px solid #D4E4DC;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.draft-header {
+  padding: 7px 12px;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: #3D7A5A;
+  background: #E8F5ED;
+  border-bottom: 1px solid #C8DDD4;
+}
+.draft-subject {
+  padding: 7px 12px 3px;
+  font-size: 11.5px;
+  color: #1A2E25;
+  border-bottom: 1px solid #F0F5F2;
+}
+.draft-body {
+  padding: 8px 12px;
+  font-size: 11.5px;
+  color: #2E4A3C;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* Gap log */
+.gap-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gap-item {
+  font-size: 10.5px;
+  color: #6B8C7A;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 0;
+}
+.gap-icon { flex-shrink: 0; color: #A8BDB3; }
+
+/* Response meta line */
+.response-meta {
+  font-size: 9px;
+  color: #A8BDB3;
+  padding-left: 2px;
+}
+
+/* Error message */
+.error-msg {
+  align-self: flex-start;
+  background: #FFF5F5;
+  border: 1px solid #FECACA;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  color: #991B1B;
+  max-width: 96%;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LEFT NAV ══ -->
+<nav class="nav-col">
+  <div class="nav-brand">
+    <div class="logo">N</div>
+    <span class="nav-brand-name">Nexus</span>
+  </div>
+
+  <div class="nav-account">
+    <span class="nav-account-dot"></span>
+    Horizon Corp
+  </div>
+
+  <div class="nav-section-label">Views</div>
+
+  <div class="nav-items" id="navItems">
+    <button class="nav-item active" data-scenario="0">
+      <span class="nav-icon">◉</span> Base Map
+    </button>
+    <button class="nav-item" data-scenario="1">
+      <span class="nav-icon">⚠</span> Conflict View
+    </button>
+    <button class="nav-item" data-scenario="2">
+      <span class="nav-icon">↗</span> Influence Map
+    </button>
+    <button class="nav-item" data-scenario="3">
+      <span class="nav-icon">↺</span> Reconnect
+    </button>
+    <button class="nav-item" data-scenario="4">
+      <span class="nav-icon">✉</span> Draft Outreach
+    </button>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <div class="nav-items">
+    <button class="nav-item" data-scenario="dm">
+      <span class="nav-icon">▤</span> Data Model
+    </button>
+  </div>
+
+  <div class="nav-bottom">
+    <div class="nav-user">
+      <div class="nav-user-avatar">DQ</div>
+      <span class="nav-user-name">Dan Quinn</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAP COLUMN ══ -->
+<div class="map-col">
+  <div class="map-col-header">
+    <span class="map-col-label">Relationship Map</span>
+    <span class="map-col-sep">·</span>
+    <span class="map-col-name" id="mapName">Base Map — All Connections</span>
+  </div>
+  <div class="map-body" id="mapBody">
+
+    <img id="map0" class="map-img active" src="/maps/map-01-base.png"       alt="Base Map">
+    <img id="map1" class="map-img"        src="/maps/map-02-conflict.png"   alt="Conflict Map">
+    <img id="map2" class="map-img"        src="/maps/map-03-influence.png"  alt="Influence Map">
+    <img id="map3" class="map-img"        src="/maps/map-04-reconnect.png"  alt="Reconnect Map">
+    <img id="map4" class="map-img"        src="/maps/map-05-outreach.png"   alt="Draft Outreach Map">
+
+    <!-- Data Model panel -->
+    <div class="data-model-panel" id="dataModelPanel">
+      <div class="dm-heading">Data Model</div>
+
+      <div class="dm-section">
+        <div class="dm-section-title">Active Session</div>
+        <table class="dm-table">
+          <tr><td>Account</td>  <td>Horizon Corp</td></tr>
+          <tr><td>Owner</td>    <td>Dan Quinn</td></tr>
+          <tr><td>Goal</td>     <td>Advance deal — Q2</td></tr>
+          <tr><td>Model</td>    <td>claude-sonnet-4-6</td></tr>
+          <tr><td>Queries</td>  <td id="queryCount">0</td></tr>
+        </table>
+      </div>
+
+      <div class="dm-section">
+        <div class="dm-section-title">Relationship Scores</div>
+        <div class="score-grid">
+          <div class="score-card"><span class="score-name">Priya Nair</span>     <span class="score-badge high">0.88</span></div>
+          <div class="score-card"><span class="score-name">Sarah Mitchell</span>  <span class="score-badge mid">0.74</span></div>
+          <div class="score-card"><span class="score-name">James Okafor</span>   <span class="score-badge mid">0.62</span></div>
+          <div class="score-card"><span class="score-name">Elena Vasquez</span>  <span class="score-badge low">0.51</span></div>
+          <div class="score-card"><span class="score-name">David Cheng</span>    <span class="score-badge low">0.44</span></div>
+          <div class="score-card"><span class="score-name">Tom Brennan</span>    <span class="score-badge low">0.12</span></div>
+        </div>
+      </div>
+
+      <div class="dm-section">
+        <div class="dm-section-title">Stakeholders</div>
+        <table class="dm-table">
+          <tr><td>Organisation</td>  <td>Horizon Corp</td></tr>
+          <tr><td>Primary</td>       <td>Priya Nair — Champion</td></tr>
+          <tr><td>Economic Buyer</td><td>Sarah Mitchell — CFO</td></tr>
+          <tr><td>Blocker</td>       <td>Tom Brennan — Rival Vendor</td></tr>
+          <tr><td>Influencers</td>   <td>Elena Vasquez, David Cheng</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="map-placeholder" id="mapPlaceholder">
+      <span class="map-placeholder-icon">🗺</span>
+      <span>Map image not found</span>
+      <span style="font-size:10.5px;color:#C8DDD4">Deploy to Netlify to load images</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RIGHT COLUMN ══ -->
+<div class="right-col">
+
+  <!-- Profile card -->
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="profile-avatar">PN</div>
+      <div>
+        <div class="profile-name">Priya Nair</div>
+        <div class="profile-title">Customer Success Manager</div>
+      </div>
+    </div>
+    <table class="profile-table">
+      <tr>
+        <td class="pl">Rel. Strength</td>
+        <td class="pv"><span class="strength-badge">Strong — 0.88</span></td>
+      </tr>
+      <tr><td class="pl">Authority</td>    <td class="pv">Escalate, Sign-off</td></tr>
+      <tr><td class="pl">Contact</td>      <td class="pv">Slack / Video call</td></tr>
+      <tr><td class="pl">Owner</td>        <td class="pv">Dan Quinn</td></tr>
+      <tr><td class="pl">Notes</td>        <td class="pv">Internal champion</td></tr>
+    </table>
+  </div>
+
+  <!-- Intel Panel (shown by default) -->
+  <div class="intel-panel" id="intelPanel">
+    <div class="intel-header">
+      <span class="intel-label">Nexus Intel</span>
+      <span class="intel-view-tag" id="intelViewTag">Base Map</span>
+    </div>
+    <div class="intel-items" id="intelItems">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Chat Panel (shown after first message) -->
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-panel-header">
+      <span class="chat-panel-label">AI Chat</span>
+      <button class="btn-intel-toggle" id="btnIntelToggle">← Intel</button>
+    </div>
+    <div id="messages"></div>
+  </div>
+
+  <!-- Chat input (always visible) -->
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <button class="btn-icon" id="btnClear" title="Clear chat">✕</button>
+      <input id="chatInput" type="text" placeholder="Ask about Priya or your map…">
+      <button class="btn-icon" id="btnStop" title="Stop">◼</button>
+      <button class="btn-icon" id="btnSend" title="Send">↑</button>
+    </div>
+    <div class="chat-footer">Nexus acts with your approval at every step · Powered by Claude</div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// SCENARIO CONFIG
+// Each scenario has: label, mapIndex, mapName, intel[], followUps[]
+// ══════════════════════════════════════════
+const SCENARIOS = [
+  {
+    label: "Base Map",
+    mapIndex: 0,
+    mapName: "Base Map — All Connections",
+    intel: [
+      {
+        icon: "🟢",
+        insight: "<strong>Priya Nair (0.88)</strong> is your highest-confidence champion — actively advocating and holds sign-off authority.",
+        prompt: "What's Priya Nair's current influence position on the Horizon Corp deal?"
+      },
+      {
+        icon: "🔴",
+        insight: "<strong>Tom Brennan (0.12)</strong> is a confirmed blocker at the rival vendor with direct access to the CEO.",
+        prompt: "What should I do about Tom Brennan blocking the deal?"
+      },
+      {
+        icon: "🟡",
+        insight: "<strong>Sarah Mitchell (CFO, 0.74)</strong> holds economic sign-off authority. Has not been directly contacted in 6 weeks.",
+        prompt: "How should I approach Sarah Mitchell for economic buy-in?"
+      },
+      {
+        icon: "⚪",
+        insight: "<strong>Coverage gap:</strong> David Cheng (Legal, 0.44) has low recent engagement — a risk before contract stage.",
+        prompt: "What are the coverage gaps on my Horizon Corp account?"
+      }
+    ],
+    followUps: [
+      "Who should I prioritise reaching out to this week?",
+      "Where are my biggest relationship risks right now?"
+    ]
+  },
+  {
+    label: "Conflict View",
+    mapIndex: 1,
+    mapName: "Conflict Map — Risks & Blockers",
+    intel: [
+      {
+        icon: "🔴",
+        insight: "<strong>Tom Brennan</strong> is actively competing and has a direct CEO relationship — escalation risk is High before Q2.",
+        prompt: "How do I counter Tom Brennan's influence with James Okafor?"
+      },
+      {
+        icon: "🟡",
+        insight: "<strong>Priya is isolated from the blocker</strong> — she can act as a circuit breaker if briefed correctly.",
+        prompt: "How can Priya Nair help neutralise the conflict with Tom Brennan?"
+      },
+      {
+        icon: "🟠",
+        insight: "<strong>Conflict escalation risk is High.</strong> A rival proposal may reach the exec team before the Q2 deadline.",
+        prompt: "What's my conflict resolution plan to secure the deal before Q2?"
+      }
+    ],
+    followUps: [
+      "Draft a recovery message for the blocker situation",
+      "Who can help me bridge the conflict with the exec team?"
+    ]
+  },
+  {
+    label: "Influence Map",
+    mapIndex: 2,
+    mapName: "Influence Map — Key Paths",
+    intel: [
+      {
+        icon: "↗",
+        insight: "<strong>Priya → James Okafor</strong> is your highest-confidence influence path. Confidence: High.",
+        prompt: "Walk me through the influence path from Priya to James Okafor"
+      },
+      {
+        icon: "🔗",
+        insight: "<strong>Elena Vasquez (Rome, 0.51)</strong> influences Priya directly — engaging Elena reinforces the champion signal.",
+        prompt: "How should I engage Elena Vasquez to strengthen the influence chain?"
+      },
+      {
+        icon: "💼",
+        insight: "<strong>Sarah Mitchell</strong> has an independent CFO influence track — a parallel path to economic sign-off.",
+        prompt: "What's the parallel influence path through Sarah Mitchell to sign-off?"
+      }
+    ],
+    followUps: [
+      "Map the full influence chain to final deal sign-off",
+      "Who is the most strategic person to engage this week?"
+    ]
+  },
+  {
+    label: "Reconnect",
+    mapIndex: 3,
+    mapName: "Reconnect — Lapsed Contacts",
+    intel: [
+      {
+        icon: "📅",
+        insight: "<strong>Sarah Mitchell (CFO)</strong> hasn't been directly contacted in 6 weeks — timing is critical before Q2.",
+        prompt: "Draft a reconnect message for Sarah Mitchell that references the Q2 timeline"
+      },
+      {
+        icon: "⚖️",
+        insight: "<strong>David Cheng (Legal)</strong> needs a legal briefing before the contract stage begins.",
+        prompt: "What's the best angle to re-engage David Cheng on the legal track?"
+      },
+      {
+        icon: "🤝",
+        insight: "<strong>James Okafor</strong>'s last direct interaction was via Priya. No direct CEO touch since March.",
+        prompt: "How should I re-establish a direct relationship with James Okafor?"
+      }
+    ],
+    followUps: [
+      "Set a prioritised reconnect plan for the next two weeks",
+      "Which lapsed contact carries the highest deal risk?"
+    ]
+  },
+  {
+    label: "Draft Outreach",
+    mapIndex: 4,
+    mapName: "Draft Outreach — Message Templates",
+    intel: [
+      {
+        icon: "✉️",
+        insight: "<strong>A CEO-level message to James Okafor</strong> could accelerate the deal timeline if timed with Priya's internal advocacy.",
+        prompt: "Draft an outreach email to James Okafor focused on Q2 deal acceleration"
+      },
+      {
+        icon: "💰",
+        insight: "<strong>Sarah Mitchell</strong> responds best to financial framing and ROI evidence — not feature-led messaging.",
+        prompt: "Write a CFO-targeted message to Sarah Mitchell with deal ROI framing"
+      },
+      {
+        icon: "🏆",
+        insight: "<strong>Priya needs a champion briefing</strong> to prepare for internal advocacy ahead of the exec review.",
+        prompt: "Draft a champion briefing message for Priya Nair ahead of the exec review"
+      }
+    ],
+    followUps: [
+      "Suggest a compelling subject line for the executive outreach",
+      "Draft a follow-up to our last Horizon Corp meeting"
+    ]
+  }
+];
+
+// ══ DOM refs ══════════════════════════════
+const navItems      = document.getElementById('navItems');
+const mapName       = document.getElementById('mapName');
+const mapImgs       = Array.from({length: 5}, (_, i) => document.getElementById('map' + i));
+const mapPlaceholder= document.getElementById('mapPlaceholder');
+const dataModelPanel= document.getElementById('dataModelPanel');
+const intelPanel    = document.getElementById('intelPanel');
+const intelItems    = document.getElementById('intelItems');
+const intelViewTag  = document.getElementById('intelViewTag');
+const chatPanel     = document.getElementById('chatPanel');
+const messagesEl    = document.getElementById('messages');
+const chatInput     = document.getElementById('chatInput');
+const btnSend       = document.getElementById('btnSend');
+const btnClear      = document.getElementById('btnClear');
+const btnStop       = document.getElementById('btnStop');
+const btnIntelToggle= document.getElementById('btnIntelToggle');
+const queryCountEl  = document.getElementById('queryCount');
+
+let currentScenario = 0;
+let queryCount      = 0;
+let abortController = null;
+let isGenerating    = false;
+let hasMessages     = false;
+let history         = [];   // multi-turn conversation history for chat.js
+
+// ══ Init ══════════════════════════════════
+function init() {
+  // Nav click handler (covers both nav-items divs)
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sc = btn.dataset.scenario;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (sc === 'dm') {
+        switchToDataModel();
+      } else {
+        switchScenario(parseInt(sc));
+      }
+    });
+  });
+
+  btnSend.addEventListener('click',  () => sendMessage());
+  btnClear.addEventListener('click', () => clearChat());
+  btnStop.addEventListener('click',  () => stopGeneration());
+  btnIntelToggle.addEventListener('click', () => showIntel());
+
+  chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  mapImgs.forEach(img => {
+    img.addEventListener('error', () => showMapPlaceholder(img));
+  });
+
+  switchScenario(0);
+}
+
+// ══ Scenario switching ════════════════════
+function switchScenario(idx) {
+  currentScenario = idx;
+  const sc = SCENARIOS[idx];
+
+  dataModelPanel.classList.remove('visible');
+  mapImgs.forEach((img, i) => img.classList.toggle('active', i === sc.mapIndex));
+  mapPlaceholder.classList.remove('visible');
+  mapName.textContent = sc.mapName;
+
+  renderIntel(sc);
+  chatInput.placeholder = `Ask about ${sc.label.toLowerCase()} or Priya…`;
+}
+
+function switchToDataModel() {
+  mapImgs.forEach(img => img.classList.remove('active'));
+  mapPlaceholder.classList.remove('visible');
+  dataModelPanel.classList.add('visible');
+  mapName.textContent = 'Data Model — Session & Scores';
+}
+
+function showMapPlaceholder(img) {
+  if (img.classList.contains('active')) {
+    mapPlaceholder.classList.add('visible');
+    img.style.opacity = '0';
+  }
+}
+
+// ══ Intel Panel ═══════════════════════════
+function renderIntel(sc) {
+  intelViewTag.textContent = sc.label;
+  intelItems.innerHTML = '';
+
+  sc.intel.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'intel-card';
+    card.innerHTML = `
+      <div style="display:flex;gap:8px;align-items:flex-start;">
+        <span class="intel-card-icon">${item.icon}</span>
+        <div class="intel-card-insight">${item.insight}</div>
+      </div>
+      <button class="intel-ask-btn" data-prompt="${escapeAttr(item.prompt)}">Ask</button>
+    `;
+    card.querySelector('.intel-ask-btn').addEventListener('click', () => {
+      chatInput.value = item.prompt;
+      sendMessage();
+    });
+    intelItems.appendChild(card);
+  });
+
+  // Only show intel if not currently in chat mode
+  if (!hasMessages) {
+    showIntel();
+  }
+}
+
+function showIntel() {
+  intelPanel.style.display = 'flex';
+  chatPanel.classList.remove('active');
+}
+
+function showChat() {
+  intelPanel.style.display = 'none';
+  chatPanel.classList.add('active');
+}
+
+// ══ Messages ══════════════════════════════
+function addMessage(role, content) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = formatContent(content);
+
+  const meta = document.createElement('div');
+  meta.className = 'msg-meta';
+  meta.textContent = role === 'user' ? 'You' : 'Nexus';
+
+  div.appendChild(bubble);
+  div.appendChild(meta);
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return { div, bubble };
+}
+
+function renderError(msg) {
+  const el = document.createElement('div');
+  el.className = 'error-msg';
+  el.textContent = `⚠ ${msg}`;
+  messagesEl.appendChild(el);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function addFollowUps(followUps) {
+  const block = document.createElement('div');
+  block.className = 'follow-up-block';
+  block.innerHTML = `<div class="follow-up-label">What to explore next</div>
+    <div class="follow-up-chips"></div>`;
+
+  const chips = block.querySelector('.follow-up-chips');
+  followUps.forEach(text => {
+    const btn = document.createElement('button');
+    btn.className = 'follow-up-chip';
+    btn.textContent = text;
+    btn.addEventListener('click', () => {
+      // Remove this block once a follow-up is selected
+      block.remove();
+      chatInput.value = text;
+      sendMessage();
+    });
+    chips.appendChild(btn);
+  });
+
+  messagesEl.appendChild(block);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function formatContent(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+}
+
+function showThinking() {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg agent';
+  wrap.id = 'thinkingMsg';
+  const bubble = document.createElement('div');
+  bubble.className = 'thinking-bubble';
+  bubble.innerHTML = '<div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div>';
+  wrap.appendChild(bubble);
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return wrap;
+}
+
+function removeThinking() {
+  const el = document.getElementById('thinkingMsg');
+  if (el) el.remove();
+}
+
+function escapeAttr(str) {
+  return str.replace(/"/g, '&quot;');
+}
+
+// ══ Send — calls the real chat.js which returns structured JSON ════════════
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text || isGenerating) return;
+
+  chatInput.value = '';
+
+  if (!hasMessages) {
+    hasMessages = true;
+    showChat();
+  }
+
+  const { div: userDiv } = addMessage('user', text);
+  showThinking();
+  isGenerating = true;
+  btnSend.disabled = true;
+  abortController = new AbortController();
+
+  const sc = SCENARIOS[currentScenario] || SCENARIOS[0];
+
+  try {
+    const res = await fetch('/.netlify/functions/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: abortController.signal,
+      body: JSON.stringify({ query: text, history })
+    });
+
+    removeThinking();
+
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try { errMsg = (await res.json()).error || errMsg; } catch {}
+      throw new Error(errMsg);
+    }
+
+    const data = await res.json();
+    const nexus = data.nexus;
+
+    // Update conversation history for multi-turn
+    history.push({ role: 'user', content: text });
+    history.push({ role: 'assistant', content: nexus.summary || JSON.stringify(nexus.findings) });
+
+    queryCount++;
+    if (queryCountEl) queryCountEl.textContent = queryCount;
+
+    renderNexusResponse(nexus, data, sc);
+
+  } catch (err) {
+    removeThinking();
+    if (err.name === 'AbortError') return;
+
+    // ── Offline / pre-deploy fallback ──────────────────────────────────────
+    // Simulate the same JSON shape the real chat.js returns so the renderer
+    // works identically in both modes.
+    const fallbacks = {
+      reconnect: {
+        intent: 'relationship_insight',
+        agents_invoked: ['orchestrator', 'score_agent'],
+        reasoning_steps: [
+          { step: 1, text: 'Identified reconnect intent — routing to score_agent', tag: 'ROUTE' },
+          { step: 2, text: 'Ranked contacts by relationship strength × recency decay', tag: 'SCORE' }
+        ],
+        findings: [{
+          title: 'Top Reconnect Priority',
+          confidence: 'High', priority: 1, contact: 'Priya Nair',
+          text: '**Priya Nair (0.88)** is your strongest champion. Her influence path reaches James Okafor directly — a message this week is well-timed before Q2 close.',
+          human_judgment_required: false, hjf_reason: null,
+          actions: ['Draft reconnect message', 'Schedule call via Slack']
+        }],
+        draft: null, gap_log: [], cant_help: null,
+        summary: 'Priya Nair is your top reconnect priority before Q2.'
+      },
+      conflict: {
+        intent: 'network_gap',
+        agents_invoked: ['orchestrator', 'risk_agent'],
+        reasoning_steps: [
+          { step: 1, text: 'Conflict intent detected — routing to risk_agent', tag: 'ROUTE' },
+          { step: 2, text: 'Tom Brennan flagged as active blocker with CEO-level access', tag: 'FLAG' }
+        ],
+        findings: [{
+          title: 'Active Blocker Risk',
+          confidence: 'High', priority: 1, contact: 'Tom Brennan',
+          text: '**Tom Brennan (0.12)** is your active blocker at the Rival Vendor with direct CEO access. Escalation risk is High before Q2.',
+          human_judgment_required: true, hjf_reason: 'Direct outreach to a competitor-aligned contact requires human review',
+          actions: ['Route through Priya as champion', 'Review exec comms plan']
+        }],
+        draft: null, gap_log: ['No direct counter-strategy logged for Tom Brennan'], cant_help: null,
+        summary: 'Tom Brennan is an active blocker — route through Priya to neutralise.'
+      },
+      draft: {
+        intent: 'draft_outreach',
+        agents_invoked: ['orchestrator', 'draft_agent'],
+        reasoning_steps: [
+          { step: 1, text: 'Draft intent detected — routing to draft_agent', tag: 'ROUTE' },
+          { step: 2, text: 'Selecting tone: professional_warm for CEO-level outreach', tag: 'DRAFT' }
+        ],
+        findings: [{
+          title: 'Outreach Draft Ready',
+          confidence: 'High', priority: 1, contact: 'James Okafor',
+          text: 'Draft generated for James Okafor. Review before sending — CEO-level message should be verified against current deal status.',
+          human_judgment_required: true, hjf_reason: 'CEO outreach is an irreversible action — confirm timing and framing',
+          actions: ['Edit draft', 'Send via email']
+        }],
+        draft: {
+          subject: 'Advancing our Horizon Corp partnership ahead of Q2',
+          body: `Hi James,\n\nPriya has kept me updated on your team's priorities this quarter — I wanted to connect directly to make sure we're aligned on next steps and timing.\n\nWould a 20-minute call this week work?\n\nBest,\nDan`,
+          tone: 'professional_warm', contact: 'James Okafor'
+        },
+        gap_log: [], cant_help: null,
+        summary: 'Draft outreach to James Okafor generated.'
+      }
+    };
+
+    const key = Object.keys(fallbacks).find(k => text.toLowerCase().includes(k));
+    const nexus = key ? fallbacks[key] : {
+      intent: 'relationship_insight',
+      agents_invoked: ['orchestrator'],
+      reasoning_steps: [{ step: 1, text: 'General relationship query — analysing full contact map', tag: 'ROUTE' }],
+      findings: [{
+        title: `${sc.label} — Summary`,
+        confidence: 'Medium', priority: 1, contact: 'Priya Nair',
+        text: `**Priya Nair (0.88)** remains your strongest asset. Your key risk is **Tom Brennan (0.12)**. Connect to Netlify and set ANTHROPIC_API_KEY for live Claude responses.`,
+        human_judgment_required: false, hjf_reason: null,
+        actions: ['Review relationship map', 'Check coverage gaps']
+      }],
+      draft: null, gap_log: ['Live API not connected — showing simulated response'], cant_help: null,
+      summary: 'Simulated response — deploy to Netlify for live AI.'
+    };
+
+    queryCount++;
+    if (queryCountEl) queryCountEl.textContent = queryCount;
+    renderNexusResponse(nexus, { model: 'offline-demo', timestamp: new Date().toISOString(), latency_s: 0 }, sc);
+  } finally {
+    isGenerating = false;
+    btnSend.disabled = false;
+    abortController = null;
+  }
+}
+
+// ══ Render structured Nexus JSON response ═══════════════════════════════════
+function renderNexusResponse(nexus, meta, sc) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'nexus-response';
+
+  // Agents invoked
+  if (nexus.agents_invoked?.length) {
+    const bar = document.createElement('div');
+    bar.className = 'agents-bar';
+    nexus.agents_invoked.forEach(a => {
+      const pill = document.createElement('span');
+      pill.className = 'agent-pill';
+      pill.textContent = a.replace(/_/g, ' ');
+      bar.appendChild(pill);
+    });
+    if (meta.latency_s) {
+      const lat = document.createElement('span');
+      lat.className = 'agent-latency';
+      lat.textContent = `${meta.latency_s}s`;
+      bar.appendChild(lat);
+    }
+    wrapper.appendChild(bar);
+  }
+
+  // Reasoning steps (collapsible)
+  if (nexus.reasoning_steps?.length) {
+    const details = document.createElement('details');
+    details.className = 'reasoning-details';
+    const sum = document.createElement('summary');
+    sum.className = 'reasoning-summary';
+    sum.textContent = `${nexus.reasoning_steps.length} reasoning step${nexus.reasoning_steps.length > 1 ? 's' : ''}`;
+    details.appendChild(sum);
+    nexus.reasoning_steps.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'reasoning-step';
+      const tag = (s.tag || 'data').toLowerCase();
+      row.innerHTML = `<span class="step-tag step-${tag}">${s.tag}</span><span class="step-text">${escapeHtml(s.text)}</span>`;
+      details.appendChild(row);
+    });
+    wrapper.appendChild(details);
+  }
+
+  // Findings
+  (nexus.findings || []).forEach(f => {
+    const card = document.createElement('div');
+    card.className = 'finding-card';
+
+    const header = document.createElement('div');
+    header.className = 'finding-header';
+    header.innerHTML = `
+      <span class="finding-title">${escapeHtml(f.title)}</span>
+      <span class="confidence-badge conf-${(f.confidence || '').toLowerCase()}">${f.confidence || '—'}</span>
+    `;
+    card.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'finding-body';
+    body.innerHTML = formatContent(f.text || '');
+    card.appendChild(body);
+
+    if (f.human_judgment_required) {
+      const hjf = document.createElement('div');
+      hjf.className = 'hjf-flag';
+      hjf.textContent = `⚠ Human judgment required${f.hjf_reason ? ': ' + f.hjf_reason : ''}`;
+      card.appendChild(hjf);
+    }
+
+    if (f.actions?.length) {
+      const actRow = document.createElement('div');
+      actRow.className = 'finding-actions';
+      f.actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'action-btn';
+        btn.textContent = a;
+        btn.addEventListener('click', () => { chatInput.value = a; sendMessage(); });
+        actRow.appendChild(btn);
+      });
+      card.appendChild(actRow);
+    }
+
+    wrapper.appendChild(card);
+  });
+
+  // Draft block
+  if (nexus.draft) {
+    const d = nexus.draft;
+    const block = document.createElement('div');
+    block.className = 'draft-block';
+    block.innerHTML = `
+      <div class="draft-header">✉ Draft · ${escapeHtml(d.contact || '')}</div>
+      ${d.subject ? `<div class="draft-subject"><strong>Subject:</strong> ${escapeHtml(d.subject)}</div>` : ''}
+      <div class="draft-body">${escapeHtml(d.body || '')}</div>
+    `;
+    wrapper.appendChild(block);
+  }
+
+  // Gap log
+  if (nexus.gap_log?.length) {
+    const gapWrap = document.createElement('div');
+    gapWrap.className = 'gap-log';
+    nexus.gap_log.forEach(g => {
+      const item = document.createElement('div');
+      item.className = 'gap-item';
+      item.innerHTML = `<span class="gap-icon">⬡</span>${escapeHtml(g)}`;
+      gapWrap.appendChild(item);
+    });
+    wrapper.appendChild(gapWrap);
+  }
+
+  // Meta line
+  const metaLine = document.createElement('div');
+  metaLine.className = 'response-meta';
+  const ts = meta.timestamp ? new Date(meta.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'now';
+  metaLine.textContent = `Nexus · ${meta.model || 'claude'} · ${ts}`;
+  wrapper.appendChild(metaLine);
+
+  messagesEl.appendChild(wrapper);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  // Follow-up prompts
+  addFollowUps(sc.followUps);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function clearChat() {
+  messagesEl.innerHTML = '';
+  hasMessages = false;
+  history = [];
+  queryCount = 0;
+  if (queryCountEl) queryCountEl.textContent = 0;
+  showIntel();
+}
+
+function stopGeneration() {
+  if (abortController) {
+    abortController.abort();
+    removeThinking();
+    isGenerating = false;
+    btnSend.disabled = false;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
